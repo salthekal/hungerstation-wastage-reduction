@@ -1,27 +1,11 @@
 """
-HungerStation Wastage Reduction Strategy — v2 Pipeline (Audit-Implemented)
+HungerStation Wastage Reduction Strategy — Pipeline
 ==========================================================================
 
 Purpose
 -------
 Produce a director-ready, technically defensible analytical and strategic
 package for the HungerStation Wastage Reduction case.
-
-What this v2 fixes vs v1
-------------------------
-1. Pipeline runs end-to-end on the supplied workbook (sparse/dense fix).
-2. ML target leakage removed: root_cause / failure_reason_* dropped from features.
-3. Wastage definition presented twice (case-defined and failure-baseline)
-   with explicit data validation; primary view chosen and justified.
-4. Loss model rebuilt from defensible cash-flow components, with
-   conservative / base / aggressive sensitivity scenarios.
-5. Mixed-type date column parsed through separate code paths
-   (DD/MM/YYYY strings vs Excel datetime objects).
-6. Embedded lookup table (code, reason columns) explicitly dropped on ingest.
-7. Time-block holdout for stability; stratified k-fold for AUC stability.
-8. Calibration check (reliability decile table) added.
-9. Roadmap percentages tied to reason-level Pareto and explicit lever sizing.
-10. Repeat-offender customer and vendor lists exported as operator deliverables.
 
 Architecture
 ------------
@@ -2255,6 +2239,7 @@ def write_director_qna(baseline_base: Dict, model_metrics: Dict, lev_df: pd.Data
     L3_addr = float(lev_df.loc[lev_df["lever_code"] == "L3", "addressable_share_of_loss"].iloc[0])
     base_pct = float(p50.loc[p50["scenario"]=="base", "total_reduction_pct"].iloc[0])
     aggr_pct = float(p50.loc[p50["scenario"]=="aggressive", "total_reduction_pct"].iloc[0])
+    cons_pct = float(p50.loc[p50["scenario"]=="conservative", "total_reduction_pct"].iloc[0])
 
     md = []
     md.append("# Director Q&A — Pre-Prepared Defenses\n\n")
@@ -2910,7 +2895,7 @@ def run_pipeline(input_path: Path, output_root: Path):
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--input-file", type=str,
-                   default="Wastage_Case_Study-_Salman_Aboud.xlsx")
+                   default="Wastage Case Study-Salman Aboud.xlsx")
     p.add_argument("--output-dir", type=str, default="outputs")
     return p.parse_args()
 
